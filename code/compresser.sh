@@ -7,4 +7,4 @@ if [ "$#" −lt 2 ] || [ "$#" −gt 3 ] ; then
     exit 1
 fi
 
-python3 "$(dirname "$0")/../src/compresser.py" "$@"
+python3 "$(dirname "$0")/src/compresser.py" "$@"
