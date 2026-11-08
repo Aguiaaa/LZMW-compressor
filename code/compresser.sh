@@ -1,6 +1,6 @@
-#!/ bin / bash
+#!/bin/bash
 
-# Check i f two o r t h r e e arguments a r e p ro vid ed
+# Check if two or three arguments are provided
 if [ "$#" −lt 2 ] || [ "$#" −gt 3 ] ; then
 
     echo "Usage : $0 <entree> <sortie> [ b ] "
