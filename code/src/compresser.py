@@ -1,20 +1,66 @@
 import sys
 import os 
 import file_utils 
-import Trie
+from Trie import Trie
+import math
+import time
+
 arguments = sys.argv
 
 FICHIER_TXT = open(arguments[1], "r" , encoding="utf-8")
 FICHIER_BIN = open(arguments[2] , "ab")
+
+COMPRESSION_TXT = open("../../compression.txt", "a", encoding="utf-8")
+COMPRESSION_TXT.write(arguments[1] + ";")
+COMPRESSION_TXT.write(arguments[2] + ";")
+taille_octet_txt = os.path.getsize(arguments[1])
+COMPRESSION_TXT.write(str(taille_octet_txt) + ";")
 
 b = 24 
 
 if len(arguments) == 4 : 
     b = int(arguments[3])
 
+FICHIER_BIN.write(b.to_bytes(1, byteorder="big"))
+                  
 taille_max_dict = 2 ** b 
-dict = Trie()
- 
- 
+trie = Trie()
+P = None
+i = 0
+data = FICHIER_TXT.read()
+count_code = 0 
+taille_fichier = len(data)
+
+debut = time.time()
+
+while i < taille_fichier : 
+    M = trie.get_biggest_prefixe(data, i)
+    taille_trie = trie.get_len()
+    code = trie.get_code_c(M)
+    #   ecrire_code(int(code, 2) , math.ceil(math.log2(taille_trie))) 
+    count_code = count_code + 1 
+    if P is not None : 
+        PM = P + M 
+        if  taille_trie < taille_max_dict and not (trie.has_prefixe_e(PM)) :
+            trie.ajout_entree(PM)
+    P = M 
+    i = i + len(M)
+    
+    
+fin = time.time()
+temps_ms = (fin - debut) * 1000
+
+
+taille_octet_bin = os.path.getsize(arguments[1])
+COMPRESSION_TXT.write(str(taille_octet_bin) + ";")
+taux_de_compression = taille_octet_bin / taille_octet_txt
+COMPRESSION_TXT.write(format(taux_de_compression, ".5f") + ";")
+COMPRESSION_TXT.write(str(temps_ms) + ";")
+COMPRESSION_TXT.write(str(b) + ";")
+COMPRESSION_TXT.write(str(count_code) + ";")
+COMPRESSION_TXT.write(str(trie.get_len()))
+COMPRESSION_TXT.write("\n")
+
+COMPRESSION_TXT.close()
 FICHIER_BIN.close()
 FICHIER_TXT.close()
