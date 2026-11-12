@@ -17,7 +17,8 @@ def ecriture(fichier_chaine: str, fichier_bin: str) -> None:
     with open(fichier_bin, "wb") as f:
         for i in range(0, len(fichier_chaine), 8):
             groupe = (fichier_chaine[i:i + 8] + "0000000")[:8]
-            f.write(bytes([int(groupe, 2)]))
+            octet = int(groupe, 2)
+            f.write(octet.to_bytes(1, "big"))
 
 
 def ecrire_code(c: int, w: int, dernier: bool = False) -> None:
@@ -27,11 +28,12 @@ def ecrire_code(c: int, w: int, dernier: bool = False) -> None:
     buffer += format(c, f'0{w}b')
     assert fichier != None
     while len(buffer) >= 8:
-        fichier.write(bytes([int(buffer[:8], 2)]))
+        octet = int(buffer[:8], 2)
+        fichier.write(octet.to_bytes(1, "big"))
         buffer = buffer[8:]
     if dernier and buffer != "":
-        octet = (buffer + "0000000")[:8]
-        fichier.write(bytes([int(octet, 2)]))
+        octet = int((buffer + "0000000")[:8], 2)
+        fichier.write(octet.to_bytes(1, "big"))
         buffer = ""
 
 
