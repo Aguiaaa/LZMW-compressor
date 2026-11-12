@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Check if two or three arguments are provided
-if [ "$#" −lt 2 ] || [ "$#" −gt 3 ] ; then
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ] ; then
 
     echo "Usage : $0 <entree> <sortie> [ b ] "
     exit 1

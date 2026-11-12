@@ -12,7 +12,7 @@ class Trie :
         i = indice + 1
         
         if i >= len(texte) : 
-            return texte[indice-1]
+            return texte[indice]
         
         phrase = texte[indice] 
         prefixe_valide = phrase
@@ -51,7 +51,10 @@ class Trie :
             i = i + 1 
         phrase = phrase + e[i]
         if phrase not in actuelle[1] or actuelle[1][phrase][0] is None:
-            actuelle[1][phrase] = (format(self.entree_compteur, '08b') , {})
+            enfants = {}
+            if phrase in actuelle[1] :
+                enfants = actuelle[1][phrase][1]
+            actuelle[1][phrase] = (format(self.entree_compteur, '08b') , enfants)
             self.entree_compteur = self.entree_compteur + 1 
             self.len = self.len + 1 
             
