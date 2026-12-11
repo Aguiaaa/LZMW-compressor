@@ -1,103 +1,85 @@
-class Trie :
-    entree_compteur = 256 
-    def __init__(self):
-        self.d = {chr(i) : (format(i, '08b'), {}) for i in range(256)}
+class Trie:
+    def __init__(self, b=24):
+        self.entree_compteur = 256
+        self.d = {i: [i, None] for i in range(256)}
         self.len = 256
-              
-    def get_entree_compteur(self) : 
+        self.max_taille = 2 ** b
+
+    def get_entree_compteur(self):
         return self.entree_compteur
-    
-    def get_biggest_prefixe(self , texte , indice) : 
+
+    def get_biggest_prefixe(self, texte, indice):
+        actuelle = self.d[texte[indice]]
+        code_valide = actuelle[0]
+        fin_valide = indice + 1
 
         i = indice + 1
-        
-        if i >= len(texte) : 
-            return texte[indice]
-        
-        phrase = texte[indice] 
-        prefixe_valide = phrase
-        actuelle = self.d[texte[indice]]
-        
-        while not (actuelle[1] == {}) and  i < len(texte) :
-            
-            phrase = phrase + texte[i]
-              
-            if phrase in actuelle[1] : 
-                actuelle = actuelle[1][phrase]
-                if not (actuelle[0] is None) : 
-                    prefixe_valide = phrase 
-            else : 
-                return prefixe_valide 
-            
-            i = i + 1 
-            
-        return prefixe_valide 
-    
-    def ajout_entree(self , e) : # e est d'une longueur > 1 car tout les codes de longueur 1 sont initialisés à la base 
+        while actuelle[1] is not None and i < len(texte):
+            octet = texte[i]
+            if octet in actuelle[1]:
+                actuelle = actuelle[1][octet]
+                if actuelle[0] is not None:
+                    fin_valide = i + 1
+                    code_valide = actuelle[0]
+            else:
+                return texte[indice:fin_valide], code_valide
+            i = i + 1
+
+        return texte[indice:fin_valide], code_valide
+
+    def ajout_entree(self, e):  # e est de type bytes et de longueur > 1
         taille_e = len(e)
-        if taille_e <= 1 : 
+        if taille_e <= 1:
             raise ValueError("l'entree doit etre > 1")
-            
-        phrase = e[0]
-        actuelle = self.d[phrase]
+
+        if self.len >= self.max_taille:  # dictionnaire gelé
+            return
+
+        actuelle = self.d[e[0]]
         i = 1
-        while i < taille_e - 1 : 
-        
-            phrase = phrase + e[i]
-            if phrase not in actuelle[1] : 
-                actuelle[1][phrase] = (None , {})
-                
-            actuelle = actuelle[1][phrase]
-            i = i + 1 
-        phrase = phrase + e[i]
-        if phrase not in actuelle[1] or actuelle[1][phrase][0] is None:
-            enfants = {}
-            if phrase in actuelle[1] :
-                enfants = actuelle[1][phrase][1]
-            actuelle[1][phrase] = (format(self.entree_compteur, '08b') , enfants)
-            self.entree_compteur = self.entree_compteur + 1 
-            self.len = self.len + 1 
-            
-    def get_code_c(self , mot) : # part du principe que le mot est valide et existe dans l'arbre 
-        phrase = mot[0]
-        actuelle = self.d[phrase]
-        i = 1 
-        while i < len(mot) : 
-            if phrase == mot : 
-                return actuelle[0]
-            phrase = phrase + mot[i]
-            
-            actuelle = actuelle[1][phrase]
-            i = i + 1 
+        while i < taille_e - 1:
+            if actuelle[1] is None:
+                actuelle[1] = {}
+            octet = e[i]
+            if octet not in actuelle[1]:
+                actuelle[1][octet] = [None, None]
+            actuelle = actuelle[1][octet]
+            i = i + 1
+
+        if actuelle[1] is None:
+            actuelle[1] = {}
+        octet = e[i]
+        if octet not in actuelle[1]:
+            actuelle[1][octet] = [self.entree_compteur, None]
+            self.entree_compteur = self.entree_compteur + 1
+            self.len = self.len + 1
+        elif actuelle[1][octet][0] is None:
+            actuelle[1][octet][0] = self.entree_compteur
+            self.entree_compteur = self.entree_compteur + 1
+            self.len = self.len + 1
+
+    def get_code_c(self, mot):  # part du principe que le mot est valide et existe dans l'arbre
+        actuelle = self.d[mot[0]]
+        i = 1
+        while i < len(mot):
+            actuelle = actuelle[1][mot[i]]
+            i = i + 1
         return actuelle[0]
-    
-    def has_prefixe_e(self , e) :
-        if len(e) == 1 : # il existe forcement e car toutes les entrées de longueur 1 existe à la base 
-            return True 
-        phrase = e[0]
-        actuelle = self.d[phrase]
-        i = 1 
-        while actuelle[1] != {} and i < len(e) - 1 : 
-            phrase = phrase + e[i]
-            if not (phrase in actuelle[1]) : 
-                return False 
-            else : 
-                actuelle = actuelle[1][phrase]
-            i = i + 1 
-                
-        phrase = phrase + e[i] 
-        if phrase in actuelle[1] : 
-            if actuelle[1][phrase][0] is not None :
-                return True 
-            return False 
-        return False 
-         
-        
-    def get_len(self) :
-        return self.len 
-    
-    def get_d(self) : 
-        return self.d 
-        
 
+    def has_prefixe_e(self, e):
+        if len(e) == 1:
+            return True
+        actuelle = self.d[e[0]]
+        i = 1
+        while actuelle[1] is not None and i < len(e) - 1:
+            if e[i] not in actuelle[1]:
+                return False
+            actuelle = actuelle[1][e[i]]
+            i = i + 1
 
+        if actuelle[1] is not None and e[i] in actuelle[1]:
+            return actuelle[1][e[i]][0] is not None
+        return False
+
+    def get_len(self):
+        return self.len
